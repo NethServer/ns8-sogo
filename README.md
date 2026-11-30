@@ -130,6 +130,24 @@ or for all users:
 
   `sogo-restore-user /var/lib/sogo/backups/sogo-2017-12-10_0030/ -A`
 
+## Reset two-factor authentication (TOTP)
+
+If a user enabled 2FA in SOGo and lost access to their authenticator app, an admin can disable it with `sogo-tool`. Replace `sogo1` with the module instance and `jdoe` with the SOGo login name.
+
+Check the current value:
+
+    runagent -m sogo1 podman exec -u sogo sogo-app /usr/sbin/sogo-tool user-preferences get defaults jdoe SOGoTOTPEnabled
+
+It should return `SOGoTOTPEnabled: 1`. If the key is not found, the identifier is wrong, try the email address instead. The `set` command below does not complain about a wrong identifier, so always run `get` first.
+
+Disable 2FA:
+
+    runagent -m sogo1 podman exec -u sogo sogo-app /usr/sbin/sogo-tool user-preferences set defaults jdoe SOGoTOTPEnabled '{"SOGoTOTPEnabled":0}'
+
+Run `get` again, it should return 0. The user can now log in with the password only. If they enable 2FA again in Preferences > General, SOGo generates a new secret and they must scan a new QR code.
+
+Both commands print GNUstep and LDAP warnings, they are harmless. The `-u sogo` option is required, as root the tool fails with an error about `OCSFolderInfoURL`.
+
 ## Customizing theme and logo
 
 The files for the theme `custom_theme.js` and the logo `logo-full.svg` to customize the SOGo instance `sogo1` need to be located in `/home/sogo1/.config/state` and owned by user `sogo1`.
