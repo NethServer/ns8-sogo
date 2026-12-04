@@ -48,7 +48,7 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.tcp-ports-demand=1" \
     --label="org.nethserver.rootfull=0" \
     --label="org.nethserver.min-core=3.20.1" \
-    --label="org.nethserver.images=docker.io/mariadb:10.11.19 ghcr.io/nethserver/sogo-server:${sogo_version}" \
+    --label="org.nethserver.images=docker.io/mariadb:10.11.20 ghcr.io/nethserver/sogo-server:${sogo_version}" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
