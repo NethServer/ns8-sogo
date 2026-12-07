@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import os
+import agent
+
+# SxVMemLimit is checked only between requests, so a worker stuck in one
+# request can grow until the node swaps and freezes. Cap the whole container
+# at what all workers may legitimately use, plus room for httpd and cron.
+workers = int(os.getenv("WOWORKERSCOUNT", "3"))
+vmem_limit = int(os.getenv("SXVMEMLIMIT", "512"))
+agent.set_env("SOGO_APP_MEMORY_LIMIT", f"{workers * vmem_limit + 1024}m")
