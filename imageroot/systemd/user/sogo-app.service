@@ -13,6 +13,7 @@ Environment=PODMAN_SYSTEMD_UNIT=%n
 EnvironmentFile=%E/state/environment
 EnvironmentFile=-%E/state/discovery_mail.env
 EnvironmentFile=-%E/state/discovery_ldap.env
+EnvironmentFile=-%E/state/memory_limit.env
 WorkingDirectory=%E/state
 Restart=always
 TimeoutStopSec=70
@@ -20,6 +21,7 @@ ExecStartPre=/usr/bin/bash -c "/bin/mkdir -p {config,backups,templates}"
 ExecStartPre=/bin/rm -f %t/sogo-app.pid %t/sogo-app.ctr-id
 ExecStartPre=/usr/local/bin/runagent discover-service
 ExecStartPre=/usr/local/bin/runagent discover-ldap
+ExecStartPre=/usr/local/bin/runagent set-memory-limit
 ExecStartPre=/usr/local/bin/runagent expand-configuration
 ExecStartPre=/usr/local/bin/runagent reveal-master-secret
 ExecStartPost=/usr/bin/bash -c "while ! /usr/bin/podman exec sogo-app /usr/bin/curl  http://127.0.0.1:20001/SOGo ; do sleep 3 ; done"
