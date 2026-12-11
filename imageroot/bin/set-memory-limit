@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import os
+import agent
+
+def env_int(name, default):
+    try:
+        return int(os.getenv(name, default))
+    except ValueError:
+        return default
+
+# SxVMemLimit is checked only between requests, so a worker stuck in one
+# request can grow until the node swaps and freezes. Cap the whole container
+# at what all workers may legitimately use, plus room for httpd and cron.
+# The unit sets the same value as swap limit, so SOGo never uses swap.
+workers = env_int("WOWORKERSCOUNT", 3)
+vmem_limit = env_int("SXVMEMLIMIT", 512)
+agent.write_envfile("memory_limit.env", {"SOGO_APP_MEMORY_LIMIT": f"{workers * vmem_limit + 1024}m"})
