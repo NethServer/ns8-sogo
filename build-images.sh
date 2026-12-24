@@ -28,7 +28,7 @@ corepack_version=0.37.0
 # Reuse existing nodebuilder-sogo container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-sogo; then
     echo "Pulling NodeJS runtime..."
-    buildah from --name nodebuilder-sogo -v "${PWD}:/usr/src:Z" docker.io/library/node:26.15.0-slim
+    buildah from --name nodebuilder-sogo -v "${PWD}:/usr/src:Z" docker.io/library/node:26.15.1-slim
     buildah run nodebuilder-sogo sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
