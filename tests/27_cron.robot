@@ -1,0 +1,60 @@
+*** Settings ***
+Library    SSHLibrary
+Resource    api.resource
+Resource    sogo.resource
+
+*** Variables ***
+${creds}    /etc/sogo/sieve.creds
+
+*** Keywords ***
+Run in sogo-app
+    [Arguments]    ${user}    ${command}
+    ${out}    ${err}    ${rc} =    Execute Command
+    ...    runagent -m ${sogo_module_id} podman exec -u ${user} sogo-app ${command}
+    ...    return_rc=True    return_stderr=True
+    RETURN    ${out}    ${err}    ${rc}
+
+Run cron job
+    [Arguments]    ${name}
+    # Take the user from the crontab: a hardcoded one would hide a wrong user.
+    ${line}    ${err}    ${rc} =    Run in sogo-app    root    grep -E '^[^#].*${name}' /etc/cron.d/cron-sogo
+    Should Be Equal As Integers    ${rc}    0    no active cron job for ${name}
+    ${fields} =    Evaluate    $line.split(None, 6)
+    ${out}    ${err}    ${rc} =    Run in sogo-app    ${fields}[5]    ${fields}[6]
+    Should Be Equal As Integers    ${rc}    0    ${name} failed as ${fields}[5]: ${out} ${err}
+
+Set backup time
+    [Arguments]    ${value}
+    ${out}    ${err}    ${rc} =    Execute Command
+    ...    runagent -m ${sogo_module_id} python3 -c 'import agent; agent.set_env("BACKUPTIME", "${value}")' && runagent -m ${sogo_module_id} systemctl --user restart sogo-app
+    ...    return_rc=True    return_stderr=True
+    Should Be Equal As Integers    ${rc}    0    ${err}
+
+Vacation enabled should be
+    [Arguments]    ${expected}
+    ${out}    ${err}    ${rc} =    Run in sogo-app    root
+    ...    sogo-tool user-preferences get defaults ${dav_user} Vacation
+    Should Match Regexp    ${out}${err}    "?enabled"?\\s*[:=]\\s*"?${expected}
+
+*** Test Cases ***
+The backup job saves the user data
+    ${previous} =    Module environment    BACKUPTIME
+    Set backup time    30 0
+    Run cron job    sogo-backup.sh
+    # The crontab is written again at each start, so only this run is newer.
+    ${out}    ${err}    ${rc} =    Run in sogo-app    root
+    ...    find /etc/sogo/backups -name ${dav_user} -newer /etc/cron.d/cron-sogo
+    Should Contain    ${out}    /${dav_user}
+    [Teardown]    Set backup time    ${previous}
+
+The vacation job disables an expired vacation
+    ${out}    ${err}    ${rc} =    Run in sogo-app    root
+    ...    sogo-tool user-preferences set defaults ${dav_user} -p ${creds} Vacation '{"Vacation":{"enabled":1,"autoReplyText":"away","autoReplyEmailAddresses":["${dav_user}@domain.test"],"daysBetweenResponse":7,"endDateEnabled":1,"endDate":1577836800}}'
+    Should Be Equal As Integers    ${rc}    0    ${out} ${err}
+    Vacation enabled should be    1
+    Run cron job    update-autoreply
+    Vacation enabled should be    0
+
+The sogo user cannot read the mail master password
+    ${out}    ${err}    ${rc} =    Run in sogo-app    sogo    test -r ${creds}
+    Should Be Equal As Integers    ${rc}    1    ${err}
