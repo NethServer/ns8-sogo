@@ -1,6 +1,6 @@
 # ns8-sogo
 
-This module intends to istall the SOGo groupware : https://www.sogo.nu/
+This module installs the SOGo groupware: https://www.sogo.nu/
 
 ## Install
 
@@ -14,25 +14,25 @@ Output example:
     {"module_id": "sogo1", "image_name": "sogo", "image_url": "ghcr.io/nethserver/sogo:latest"}
 
 ## Get the configuration
-You can retrieve the configuration with
+You can retrieve the configuration with:
 
-api-cli run get-configuration --agent module/sogo1
+    api-cli run get-configuration --agent module/sogo1
 
 ## Configure
 
-Let's assume that the sogo instance is named `sogo1`.
+Let's assume that the SOGo instance is named `sogo1`.
 
 
 Launch `configure-module`, by setting the following parameters:
 - `host`: a fully qualified domain name for the application
 - `lets_encrypt`: enable or disable Let's Encrypt certificate (true/false)
-- `mail_server`: the module UUID of the the mail server (only on NS8), for example `24c52316-5af5-4b4d-8b0f-734f9ee9c1d9`
+- `mail_server`: the module UUID of the mail server (only on NS8), for example `24c52316-5af5-4b4d-8b0f-734f9ee9c1d9`
 - `mail_domain`: the mail domain used for user IMAP login and SOGo user identifier. It must correspond to a valid mail domain handled by `mail_server` where user names are valid mail addresses too
-- `admin_users`: the administrator of SOGo, a comma separated list (user1,user2)
-- `workers_count`: The number of workers for SOGo; you need to adapt it to the numbers of users
-- `auxiliary_account`: Allow users to set other email accounts inside the SOGo webmail (boolean)
-- `activesync`: Enable the activesync protocom (boolean)
-- `dav`: Enable the DAV protocol (caldav,cardav) (boolean)
+- `admin_users`: the administrators of SOGo, as a comma-separated list (user1,user2)
+- `workers_count`: the number of workers for SOGo; you need to adapt it to the number of users
+- `auxiliary_account`: allow users to set other email accounts inside the SOGo webmail (boolean)
+- `activesync`: enable the ActiveSync protocol (boolean)
+- `dav`: enable the DAV protocols (CalDAV, CardDAV) (boolean)
 
 Example:
 
@@ -52,17 +52,17 @@ Example:
 
 The above command will:
 - start and configure the SOGo instance
-- configure a virtual host for trafik to access the instance
+- configure a virtual host for Traefik to access the instance
 
 ## Manual configuration
 
-Some settings are not available in the UI, you need to change them manually, refer to documentation : https://www.sogo.nu/files/docs/SOGoInstallationGuide.html
+Some settings are not available in the UI, you need to change them manually. Refer to the documentation: https://www.sogo.nu/files/docs/SOGoInstallationGuide.html
 
 ```
 runagent -m sogo1
 vim environment
 ```
-modify the settings, then restart sogo : `systemctl restart --user sogo`
+Modify the settings, then restart SOGo: `systemctl restart --user sogo`
 
 ```
 BACKUPTIME=#30 0
@@ -84,21 +84,21 @@ WOWATCHDOGREQUESTTIMEOUT=60
 
 ## Fine tuning
 
-SOGo must be tuned https://sogo.nu/files/docs/SOGoInstallationGuide.html#_microsoft_enterprise_activesync_tuning following the number of users, some settings can be tested.
+SOGo must be [tuned](https://sogo.nu/files/docs/SOGoInstallationGuide.html#_microsoft_enterprise_activesync_tuning) according to the number of users. Some settings can be tested.
 
-Keep in mind to set one worker per active user for the activesync connection. The  SXVMEMLIMIT https://sogo.nu/files/docs/SOGoInstallationGuide.html#_general_preferences could be be adjusted also, between 25MB to 45 MB per active user with the activesync service.
+Keep in mind to set one worker per active user for the ActiveSync connection. The [SXVMEMLIMIT](https://sogo.nu/files/docs/SOGoInstallationGuide.html#_general_preferences) setting can also be adjusted, between 25 MB and 45 MB per active user with the ActiveSync service.
 
 ## Custom configuration files
 
-You can modify the configuration by adding new files to the folder `/home/sogo1/.config/state/templates`, if the files are present they are used instead of the default one and they are included in the backup of the module
+You can modify the configuration by adding new files to the folder `/home/sogo1/.config/state/templates`. If the files are present, they are used instead of the default ones, and they are included in the backup of the module.
 
-- sogo configuration: `templates/sogo.conf.local`
-- apache configuration: `templates/SOGo.conf.local`
+- SOGo configuration: `templates/sogo.conf.local`
+- Apache configuration: `templates/SOGo.conf.local`
 - cron configuration: `templates/cron.conf.local`
 
 ```
 runagent -m sogo1
-# copy the relevant files (copy and edit only the file you need)
+# copy the relevant files (copy and edit only the files you need)
 cp ../templates/sogo.conf templates/sogo.conf.local 
 cp ../templates/SOGo.conf templates/SOGo.conf.local 
 cp ../templates/cron.conf templates/cron.conf.local 
@@ -119,7 +119,7 @@ A `.local` file replaces the default template, so it does not receive the fixes 
 
 ## Backup database
 
-You can enable a database backup for each users of their addressbooks and their calendars, older entries more than 31 days are removed. The syntax is cron based, in the example it will be triggered each day at 00h30. the backup is disabled by default
+You can enable a daily backup of the address books and calendars of each user. Backups older than 31 days are removed. The syntax is the one of cron: in the example, the backup runs each day at 00:30. The backup is disabled by default.
 
 ```
 - BACKUPTIME=#30 0
@@ -207,7 +207,7 @@ The sogo-app service file needs to be edited to add the files as volumes:
 
     runagent -m sogo1 systemctl --user edit sogo-app
 
-Following content needs to be written between the commented blocks to work. It's basically the `ExecStart` line from `/home/sogo1/.config/systemd/user/sogo-app.service` with 2 volumes added for the `custom_theme.js` and the `logo-full.svg`.
+The following content needs to be written between the commented blocks to work. It's basically the `ExecStart` line from `/home/sogo1/.config/systemd/user/sogo-app.service` with 2 volumes added for the `custom_theme.js` and the `logo-full.svg`.
 This way the original `ExecStart` directive is overridden.
 
 ```
@@ -239,7 +239,7 @@ Edit `sogo.conf.local` to add the custom theme:
 
     runagent -m sogo1 nano templates/sogo.conf.local
 
-Add following line at the end before the closing bracket:
+Add the following line at the end before the closing bracket:
 
 ```
   SOGoUIAdditionalJSFiles = (js/custom_theme.js);
@@ -269,7 +269,7 @@ The tests are made using [Robot Framework](https://robotframework.org/)
 
 Translated with [Weblate](https://hosted.weblate.org/projects/ns8/).
 
-To setup the translation process:
+To set up the translation process:
 
-- add [GitHub Weblate app](https://docs.weblate.org/en/latest/admin/continuous.html#github-setup) to your repository
-- add your repository to [hosted.weblate.org]((https://hosted.weblate.org) or ask a NethServer developer to add it to ns8 Weblate project
+- add the [GitHub Weblate app](https://docs.weblate.org/en/latest/admin/continuous.html#github-setup) to your repository
+- add your repository to [hosted.weblate.org](https://hosted.weblate.org) or ask a NethServer developer to add it to the ns8 Weblate project
