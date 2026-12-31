@@ -122,13 +122,23 @@ You can enable a database backup for each users of their addressbooks and their 
 + BACKUPTIME=30 0
 ```
 
-you can restore the data with a tool ``sogo-restore-user``, for example:
+Each backup is a directory named `sogo-<date>_<time>` in `/etc/sogo/backups` inside the container, with one file per user. On the node it is `/home/sogo1/.config/state/backups`.
 
-  `sogo-restore-user /var/lib/sogo/backups/sogo-2017-12-10_0030/ stephane`
+You can restore the data with `sogo-tool restore`. Replace `sogo1` with the module instance, `jdoe` with the SOGo login name and the directory with the backup to use.
 
-or for all users:
+List the backups, then the folders saved for a user:
 
-  `sogo-restore-user /var/lib/sogo/backups/sogo-2017-12-10_0030/ -A`
+    runagent -m sogo1 podman exec sogo-app ls /etc/sogo/backups
+    runagent -m sogo1 podman exec sogo-app /usr/sbin/sogo-tool restore -l /etc/sogo/backups/sogo-2026-12-31_0030 jdoe
+
+Restore the missing items of one folder, or of all folders:
+
+    runagent -m sogo1 podman exec sogo-app /usr/sbin/sogo-tool restore -f Calendar/personal /etc/sogo/backups/sogo-2026-12-31_0030 jdoe
+    runagent -m sogo1 podman exec sogo-app /usr/sbin/sogo-tool restore -f ALL /etc/sogo/backups/sogo-2026-12-31_0030 jdoe
+
+`-f` keeps the items that still exist. `-F` deletes the folder first, so anything added since the backup is lost.
+
+The tool restores one user at a time. Do not add `-u sogo` here, only root can read the backups.
 
 ## Reset two-factor authentication (TOTP)
 
