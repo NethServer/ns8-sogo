@@ -28,7 +28,6 @@ Launch `configure-module`, by setting the following parameters:
 - `lets_encrypt`: enable or disable Let's Encrypt certificate (true/false)
 - `mail_server`: the module UUID of the the mail server (only on NS8), for example `24c52316-5af5-4b4d-8b0f-734f9ee9c1d9`
 - `mail_domain`: the mail domain used for user IMAP login and SOGo user identifier. It must correspond to a valid mail domain handled by `mail_server` where user names are valid mail addresses too
-- `ldap_domain`:  a Ldap domain where to authenticate the users, it could be different than hostname. The ldap_domain is used to find an existing LDAP through LDAP proxy
 - `admin_users`: the administrator of SOGo, a comma separated list (user1,user2)
 - `workers_count`: The number of workers for SOGo; you need to adapt it to the numbers of users
 - `auxiliary_account`: Allow users to set other email accounts inside the SOGo webmail (boolean)
@@ -40,7 +39,6 @@ Example:
     api-cli run configure-module --agent module/sogo1 --data - <<EOF
     {
     "mail_server": "f38f9911-8341-452e-8941-d889385a59a8",
-    "ldap_domain": "ad.rocky9-pve4.org",
     "admin_users" : "Administrator",
     "mail_domain": "rocky9-pve4.org",
     "lets_encrypt": false,
@@ -105,12 +103,18 @@ cp ../templates/sogo.conf templates/sogo.conf.local
 cp ../templates/SOGo.conf templates/SOGo.conf.local 
 cp ../templates/cron.conf templates/cron.conf.local 
 # edit the files
-vim template/sogo.conf.local
+vim templates/sogo.conf.local
 vim templates/SOGo.conf.local
 vim templates/cron.conf.local
 # restart the service
 systemctl restart --user sogo
 ```
+
+A `.local` file replaces the default template, so it does not receive the fixes that come with a module update. After each update, compare it with the default one and copy the changes you need, then restart the service:
+
+    runagent -m sogo1 diff ../templates/sogo.conf templates/sogo.conf.local
+    runagent -m sogo1 diff ../templates/SOGo.conf templates/SOGo.conf.local
+    runagent -m sogo1 diff ../templates/cron.conf templates/cron.conf.local
 
 
 ## Backup database
@@ -146,7 +150,7 @@ Disable 2FA:
 
 Run `get` again, it should return 0. The user can now log in with the password only. If they enable 2FA again in Preferences > General, SOGo generates a new secret and they must scan a new QR code.
 
-Both commands print GNUstep and LDAP warnings, they are harmless. The `-u sogo` option is required, as root the tool fails with an error about `OCSFolderInfoURL`.
+Both commands print GNUstep and LDAP warnings, they are harmless.
 
 ## Customizing theme and logo
 
@@ -254,10 +258,10 @@ To uninstall the instance:
 
 ## Testing
 
-Test the module using the `test-module.sh` script:
+The tests run on each push, on throwaway virtual machines. To run them on your own test node, use the shared script of [ns8-github-actions](https://github.com/NethServer/ns8-github-actions) from the root of this repository. It needs Podman and root SSH access to the node. Do not use a production node, the tests install and remove modules.
 
-
-    ./test-module.sh <NODE_ADDR> ghcr.io/nethserver/sogo:latest
+    git clone https://github.com/NethServer/ns8-github-actions ../ns8-github-actions
+    SSH_KEYFILE=~/.ssh/id_ecdsa ../ns8-github-actions/scripts/test-module.sh <NODE_ADDR> ghcr.io/nethserver/sogo:latest
 
 The tests are made using [Robot Framework](https://robotframework.org/)
 
