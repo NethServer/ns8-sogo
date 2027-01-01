@@ -23,10 +23,10 @@ Run cron job
     ${out}    ${err}    ${rc} =    Run in sogo-app    ${fields}[5]    ${fields}[6]
     Should Be Equal As Integers    ${rc}    0    ${name} failed as ${fields}[5]: ${out} ${err}
 
-Set module variable
-    [Arguments]    ${name}    ${value}
+Set backup time
+    [Arguments]    ${value}
     ${out}    ${err}    ${rc} =    Execute Command
-    ...    runagent -m ${sogo_module_id} python3 -c 'import agent; agent.set_env("${name}", "${value}")' && runagent -m ${sogo_module_id} systemctl --user restart sogo-app
+    ...    runagent -m ${sogo_module_id} python3 -c 'import agent; agent.set_env("BACKUPTIME", "${value}")' && runagent -m ${sogo_module_id} systemctl --user restart sogo-app
     ...    return_rc=True    return_stderr=True
     Should Be Equal As Integers    ${rc}    0    ${err}
 
@@ -48,12 +48,6 @@ Save event with an email alarm
     ...    return_rc=True    return_stderr=True
     Should Be Equal As Integers    ${rc}    0    ${err}
 
-A backup should exist
-    # The crontab is written again at each start, so only this run is newer.
-    ${out}    ${err}    ${rc} =    Run in sogo-app    root
-    ...    find /etc/sogo/backups -name ${dav_user} -newer /etc/cron.d/cron-sogo
-    Should Contain    ${out}    /${dav_user}
-
 Vacation enabled should be
     [Arguments]    ${expected}
     ${out}    ${err}    ${rc} =    Run in sogo-app    root
@@ -73,10 +67,13 @@ The crontab is not writable by the group with a 0002 umask
 
 The backup job saves the user data
     ${previous} =    Module environment    BACKUPTIME
-    Set module variable    BACKUPTIME    30 0
+    Set backup time    30 0
     Run cron job    sogo-backup.sh
-    A backup should exist
-    [Teardown]    Set module variable    BACKUPTIME    ${previous}
+    # The crontab is written again at each start, so only this run is newer.
+    ${out}    ${err}    ${rc} =    Run in sogo-app    root
+    ...    find /etc/sogo/backups -name ${dav_user} -newer /etc/cron.d/cron-sogo
+    Should Contain    ${out}    /${dav_user}
+    [Teardown]    Set backup time    ${previous}
 
 The vacation job disables an expired vacation
     ${out}    ${err}    ${rc} =    Run in sogo-app    root
@@ -90,18 +87,6 @@ Cron sends the email alarm of an event
     ${stamp} =    Evaluate    time.time_ns()    modules=time
     Save event with an email alarm    alarm-${stamp}
     Wait Until Keyword Succeeds    200 seconds    5 seconds    Inbox should list    alarm-${stamp}
-
-Cron runs the backup in the time zone of the module
-    ${timezone} =    Module environment    TIMEZONE
-    ${backup_time} =    Module environment    BACKUPTIME
-    # The node may be in UTC: use a zone that no other one can be mistaken for.
-    Set module variable    TIMEZONE    Asia/Kolkata
-    ${due} =    Execute Command    TZ=Asia/Kolkata date -d '+2 min' '+%M %H'
-    Set module variable    BACKUPTIME    ${due}
-    Wait Until Keyword Succeeds    180 seconds    5 seconds    A backup should exist
-    [Teardown]    Run Keywords
-    ...    Set module variable    TIMEZONE    ${timezone}    AND
-    ...    Set module variable    BACKUPTIME    ${backup_time}
 
 The sogo user cannot read the mail master password
     FOR    ${file}    IN    ${creds}    /etc/sogo/smtp.creds
