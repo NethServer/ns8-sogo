@@ -49,4 +49,6 @@ for evar in [
 "WOWATCHDOGREQUESTTIMEOUT",
 "WOWORKERSCOUNT"
     ]:
-    agent.set_env(evar, original_environment[evar])
+    # An old backup, or an instance never configured, does not have every variable
+    if evar in original_environment:
+        agent.set_env(evar, original_environment[evar])
