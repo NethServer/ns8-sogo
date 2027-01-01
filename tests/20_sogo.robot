@@ -47,12 +47,6 @@ Check if we can retrieve the mail module ID
     Set Suite Variable     ${mail_modules_id}    ${ocfg['mail_server_URL'][0]['value']}
     Should Not Be Empty    ${mail_modules_id}
 
-An unknown mail server is refused
-    ${output}    ${rc} =    Execute Command    api-cli run module/${sogo_module_id}/configure-module --data '{"activesync": true,"admin_users": "administrator","auxiliary_account": true,"dav": true,"host": "sogo.domain.org","lets_encrypt": false,"mail_domain": "domain.test","mail_server": "00000000-0000-0000-0000-000000000000","workers_count": "3"}' 2>&1
-    ...    return_rc=True
-    Should Not Be Equal As Integers    ${rc}    0
-    Should Contain    ${output}    mail_server_not_found
-
 Check if sogo can be configured
     ${mail_server_uuid}    ${mail_domain}=    Evaluate    "${mail_modules_id}".split(",")
     ${rc} =    Execute Command    api-cli run module/${sogo_module_id}/configure-module --data '{"activesync": true,"admin_users": "administrator","auxiliary_account": true,"dav": true,"host": "sogo.domain.org","lets_encrypt": false,"mail_domain": "${mail_domain}","mail_server": "${mail_server_uuid}","workers_count": "3"}'

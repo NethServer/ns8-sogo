@@ -33,6 +33,16 @@ A wrong password is refused by the web interface
     ...    return_rc=True    return_stdout=False
     Should Not Be Equal As Integers    ${rc}    0
 
+An unknown mail server is refused
+    ${host} =    Module environment    TRAEFIK_HOST
+    ${mail_server} =    Module environment    MAIL_SERVER
+    ${output}    ${rc} =    Execute Command    api-cli run module/${sogo_module_id}/configure-module --data '{"activesync": true,"admin_users": "administrator","auxiliary_account": true,"dav": true,"host": "${host}","mail_domain": "domain.test","mail_server": "00000000-0000-0000-0000-000000000000","workers_count": "3"}' 2>&1
+    ...    return_rc=True
+    Should Not Be Equal As Integers    ${rc}    0
+    Should Contain    ${output}    mail_server_not_found
+    ${unchanged} =    Module environment    MAIL_SERVER
+    Should Be Equal    ${unchanged}    ${mail_server}
+
 Save a contact
     ${stamp} =    Evaluate    time.time_ns()    modules=time
     Save contact    contact-${stamp}    Contact ${stamp}
