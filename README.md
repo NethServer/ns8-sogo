@@ -119,7 +119,7 @@ A `.local` file replaces the default template, so it does not receive the fixes 
 
 ## Backup database
 
-You can enable a daily backup of the address books and calendars of each user. Backups older than 31 days are removed. The syntax is the one of cron: in the example, the backup runs each day at 00:30. The backup is disabled by default.
+You can enable a daily backup of the address books and calendars of each user. Backups older than 31 days are removed. The syntax is the one of cron: in the example, the backup runs each day at 00:30, in the time zone set by `TIMEZONE` in the `environment` file (the one of the node by default). The backup is disabled by default.
 
 ```
 - BACKUPTIME=#30 0
@@ -229,9 +229,11 @@ ExecStart=
 ExecStart=/usr/bin/podman run --conmon-pidfile %t/sogo-app.pid \
      --cidfile %t/sogo-app.ctr-id --cgroups=no-conmon \
      --pod-id-file %t/sogo.pod-id --replace -d --name  sogo-app \
+     --env TZ=${TIMEZONE} \
      --volume ./config/sogo.conf:/etc/sogo/sogo.conf:Z \
      --volume ./config/cron-sogo:/etc/cron.d/cron-sogo:Z \
      --volume ./config/sieve.creds:/etc/sogo/sieve.creds:Z \
+     --volume ./config/smtp.creds:/etc/sogo/smtp.creds:Z \
      --volume ./config/SOGo.conf:/etc/httpd/conf/extra/SOGo.conf:Z \
      --volume ./backups:/etc/sogo/backups:Z \
      --volume %S/state/custom_theme.js:/usr/lib/GNUstep/SOGo/WebServerResources/js/custom_theme.js:Z \

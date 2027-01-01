@@ -99,3 +99,5 @@ else:
 output = template.render(properties)
 with open("config/cron-sogo","w") as f:
     f.write(output)
+# cron ignores a crontab writable by the group, which a 0002 umask gives.
+os.chmod("config/cron-sogo", 0o644)
