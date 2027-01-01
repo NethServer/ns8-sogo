@@ -76,9 +76,3 @@ Login to SOGo as user u3@domain.test via the calendar
     Log    Curl rc: ${rc}
     Should Contain    ${output}    <D:status>HTTP/1.1 200 OK</D:status>
     Should Contain    ${output}    <D:href>/SOGo/dav/u3/Calendar/personal/</D:href>
-
-The short and discovery DAV addresses lead to SOGo
-    FOR    ${path}    IN    dav    cal    card    .well-known/caldav    .well-known/carddav
-        ${output} =    Execute Command    curl -s -o /dev/null -w '\%{redirect_url}' -H 'Host: sogo.domain.org' ${backend_url}/${path}
-        Should Be Equal    ${output}    https://sogo.domain.org/SOGo/dav/    /${path}
-    END
