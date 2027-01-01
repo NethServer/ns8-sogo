@@ -38,6 +38,7 @@
     "performance": "الأداء",
     "performance_description": "عدد العمليات التي تخدم المستخدمين.",
     "domain_already_used_in_traefik": "اسم المضيف مستخدم من تطبيق آخر",
+    "mail_server_not_found": "لم يتم العثور على خادم البريد",
     "configure_instance": "تهيئة {instance}",
     "save": "حفظ",
     "SOGo_fqdn": "اسم المضيف",

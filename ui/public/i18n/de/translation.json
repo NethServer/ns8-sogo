@@ -38,6 +38,7 @@
     "performance": "Leistung",
     "performance_description": "Die Anzahl der Prozesse, die die Benutzer bedienen.",
     "domain_already_used_in_traefik": "Hostname wird bereits von einer anderen Anwendung verwendet",
+    "mail_server_not_found": "Mailserver nicht gefunden",
     "configure_instance": "{instance} konfigurieren",
     "save": "Speichern",
     "SOGo_fqdn": "Hostname",

@@ -38,6 +38,7 @@
     "performance": "Rendimiento",
     "performance_description": "El número de procesos que atienden a los usuarios.",
     "domain_already_used_in_traefik": "Nombre de host ya usado por otra aplicación",
+    "mail_server_not_found": "Servidor de correo no encontrado",
     "configure_instance": "Configurar {instance}",
     "save": "Guardar",
     "SOGo_fqdn": "Nombre de host",
