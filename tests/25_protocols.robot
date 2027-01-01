@@ -8,15 +8,6 @@ ${mail_domain}    domain.test
 ${smtp_url}    smtp://127.0.0.1:10587
 
 *** Keywords ***
-Inbox should list
-    [Arguments]    ${subject}
-    ${url} =    Sogo backend URL
-    ${out}    ${err}    ${rc} =    Execute Command
-    ...    bash /tmp/sogo-inbox.sh ${url} ${dav_user} '${dav_password}'
-    ...    return_rc=True    return_stderr=True
-    Should Be Equal As Integers    ${rc}    0    ${err}
-    Should Contain    ${out}    ${subject}
-
 ActiveSync folder list should return
     [Arguments]    ${path}    ${status}
     ${url} =    Sogo backend URL
@@ -53,7 +44,6 @@ Read the inbox through the web interface
     ...    printf 'From: <u1@${mail_domain}>\\r\\nTo: <${dav_user}@${mail_domain}>\\r\\nSubject: ${subject}\\r\\nMessage-ID: <${subject}@${mail_domain}>\\r\\nDate: %s\\r\\n\\r\\nRead through SOGo.\\r\\n' "$(date -R)" | curl -s --url ${smtp_url} --mail-from u1@${mail_domain} --mail-rcpt ${dav_user}@${mail_domain} --upload-file -
     ...    return_rc=True    return_stderr=True
     Should Be Equal As Integers    ${rc}    0    ${err}
-    Put File    ${CURDIR}/sogo-inbox.sh    /tmp/sogo-inbox.sh
     Wait Until Keyword Succeeds    60 seconds    3 seconds    Inbox should list    ${subject}
 
 ActiveSync answers
