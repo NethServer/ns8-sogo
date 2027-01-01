@@ -1,57 +1,98 @@
 {
-    "common": {
-        "required": "Obbligatorio",
-        "processing": "Elaborazione in corso...",
-        "work_in_progress": "In lavorazione"
-    },
-    "status": {
-        "node": "Nodo",
-        "services": "Servizio | Servizi",
-        "no_volumes": "Nessun volume",
-        "title": "Stato",
-        "name": "Nome",
-        "size": "Dimensione",
-        "created": "Creato",
-        "no_services": "Nessun servizio",
-        "no_images": "Nessuna immagine",
-        "app_images": "Immagine app|Immagini app",
-        "app_instance": "Istanza app",
-        "app_volumes": "Volume app|Volumi app",
-        "installation_node": "Nodo",
-        "mount": "Percorso di mount"
-    },
-    "settings": {
-        "save": "Salva",
-        "title": "Impostazioni",
-        "configure_instance": "Configura {instance}",
-        "test_field": "Campo di test"
-    },
-    "error": {
-        "error": "Errore",
-        "404": "Risorsa non trovata",
-        "validation_error": "Errore di validazione",
-        "network_error": "Errore di rete",
-        "cannot_retrieve_installed_modules": "Impossibile elencare moduli installati",
-        "cannot_retrieve_module_info": "Impossibile recuperare info modulo",
-        "network_timeout": "Timeout di rete",
-        "generic_error": "Qualcosa è andato storto",
-        "401": "Autenticazione non valida",
-        "403": "Operazione non autorizzata"
-    },
-    "action": {
-        "configure-module": "Configura modulo",
-        "get-configuration": "Visualizza configurazione",
-        "get-status": "Visualizza stato",
-        "get-module-info": "Visualizza info modulo",
-        "get-name": "Visualizza nome",
-        "list-backup-repositories": "Elenca repository di backup",
-        "list-backups": "Elenca backup",
-        "list-installed-modules": "Elenco moduli installati"
-    },
-    "task": {
-        "cannot_create_task": "Impossibile eseguire task {action}"
-    },
-    "about": {
-        "title": "Informazioni"
-    }
+  "common": {
+    "required": "Obbligatorio",
+    "work_in_progress": "In lavorazione",
+    "processing": "Elaborazione in corso..."
+  },
+  "status": {
+    "title": "Stato",
+    "failed_services": "Servizi in errore",
+    "all_services_running": "Tutti i servizi sono attivi",
+    "app_images": "Immagine app|Immagini app",
+    "app_volumes": "Volume app|Volumi app",
+    "installation_node": "Nodo",
+    "node": "Nodo",
+    "name": "Nome",
+    "size": "Dimensione",
+    "created": "Creato",
+    "mount": "Percorso di mount",
+    "no_services": "Nessun servizio",
+    "no_images": "Nessuna immagine",
+    "no_volumes": "Nessun volume",
+    "not_configured": "Non configurato",
+    "sogo_webapp": "Webmail SOGo",
+    "open_webapp": "Apri SOGo",
+    "configure": "Configura"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "description": "Configura l'indirizzo web, il dominio di posta e i servizi di SOGo",
+    "web_access": "Accesso web",
+    "web_access_description": "L'indirizzo di SOGo e il suo certificato.",
+    "mail": "Posta",
+    "mail_description": "Il dominio di posta degli utenti e i loro account aggiuntivi.",
+    "administrators": "Amministratori",
+    "administrators_description": "Questi utenti possono gestire i dati di ogni utente SOGo.",
+    "synchronization": "Sincronizzazione",
+    "synchronization_description": "L'accesso per i client di calendario e i dispositivi mobili.",
+    "performance": "Prestazioni",
+    "performance_description": "Il numero di processi che servono gli utenti.",
+    "domain_already_used_in_traefik": "Nome host già usato da un'altra applicazione",
+    "configure_instance": "Configura {instance}",
+    "save": "Salva",
+    "SOGo_fqdn": "Nome host",
+    "lets_encrypt": "Let's Encrypt",
+    "disabled": "Disabilitato",
+    "enabled": "Abilitato",
+    "mail_server_fqdn": "Dominio di posta",
+    "configuring": "Configurazione in corso",
+    "instance_configuration": "Configura SOGo",
+    "choose_mail_server": "Scegli un dominio di posta",
+    "choose_the_mail_server_to_use": "SOGo usa questo dominio per identificare gli utenti e impostare il loro indirizzo email.",
+    "mail_server_is_not_valid": "Questo server di posta non può essere usato dalla webmail SOGo",
+    "adminList": "Elenco amministratori",
+    "Write_administrator_list": "Scrivi un amministratore per riga",
+    "dav_tips": "Sincronizza calendari e rubriche con i client CalDAV e CardDAV.",
+    "dav": "DAV",
+    "activesync": "ActiveSync",
+    "activesync_tips": "Sincronizza posta, calendari e contatti con i dispositivi mobili.",
+    "workers_count": "Numero di worker",
+    "workers_count_tips": "Il valore predefinito è 3. Con ActiveSync, prevedi un worker per ogni utente attivo.",
+    "auxiliary_account": "Account email ausiliari",
+    "auxiliary_account_tips": "Gli utenti possono aggiungere altri account email in SOGo.",
+    "no_available_mail_domain_check_users": "Verifica che nel dominio di posta da usare sia attiva l'opzione \"Aggiungi gli indirizzi utente dal dominio utente\"",
+    "mail_module_misconfigured": "Nessun dominio di posta disponibile",
+    "host_pattern": "Deve essere un nome di dominio completo valido",
+    "host_format": "Deve essere un nome di dominio completo valido",
+    "invalid_user": "Utente non valido: {user}"
+  },
+  "about": {
+    "title": "Informazioni"
+  },
+  "task": {
+    "cannot_create_task": "Impossibile eseguire task {action}"
+  },
+  "action": {
+    "get-status": "Visualizza stato",
+    "get-configuration": "Visualizza configurazione",
+    "configure-module": "Configura modulo",
+    "get-module-info": "Visualizza info modulo",
+    "get-name": "Visualizza nome",
+    "list-backup-repositories": "Elenca repository di backup",
+    "list-backups": "Elenca backup",
+    "list-installed-modules": "Elenco moduli installati"
+  },
+  "error": {
+    "error": "Errore",
+    "generic_error": "Qualcosa è andato storto",
+    "validation_error": "Errore di validazione",
+    "network_error": "Errore di rete",
+    "network_timeout": "Timeout di rete",
+    "401": "Autenticazione non valida",
+    "403": "Operazione non autorizzata",
+    "404": "Risorsa non trovata",
+    "cannot_retrieve_module_info": "Impossibile recuperare info modulo",
+    "cannot_retrieve_installed_modules": "Impossibile elencare moduli installati",
+    "cannot_retrieve_configuration": "Impossibile leggere la configurazione"
+  }
 }

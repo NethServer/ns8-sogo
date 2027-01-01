@@ -79,9 +79,9 @@
           <NsInfoCard
             light
             :title="status.instance || '-'"
-            :description="$t('status.app_instance')"
+            :description="core.$t('apps_status.application')"
             :icon="Application32"
-            :loading="loading.getStatus || loading.getConfiguration"
+            :loading="loading.getStatus"
             class="min-height-card"
           >
             <template slot="content">
@@ -105,7 +105,7 @@
             :titleTooltip="installationNodeTitleTooltip"
             :description="$t('status.installation_node')"
             :icon="Chip32"
-            :loading="loading.getStatus || loading.getConfiguration"
+            :loading="loading.getStatus"
             class="min-height-card"
           >
             <template slot="content">
@@ -138,6 +138,9 @@
             :totalFileCountLabel="core.$t('backup.total_file_count')"
             :backupDisabledLabel="core.$t('common.disabled')"
             :showMoreLabel="core.$t('common.show_more')"
+            :multipleUncertainStatusLabel="
+              core.$t('backup.some_backups_failed_or_are_pending')
+            "
             :moduleId="instanceName"
             :moduleUiName="instanceLabel"
             :repositories="backupRepositories"
@@ -345,6 +348,7 @@
       :visible="isShownRestartModuleModal"
       :node="status.node"
       @hide="isShownRestartModuleModal = false"
+      @restarted="getStatus"
     />
   </cv-grid>
 </template>
