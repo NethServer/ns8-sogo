@@ -37,6 +37,14 @@ Save a contact
     Save contact    contact-${stamp}    Contact ${stamp}
     Contact should exist    contact-${stamp}    Contact ${stamp}
 
+The short and discovery DAV addresses lead to SOGo
+    ${url} =    Sogo backend URL
+    ${host} =    Module environment    TRAEFIK_HOST
+    FOR    ${path}    IN    dav    cal    card    .well-known/caldav    .well-known/carddav
+        ${output} =    Execute Command    curl -s -o /dev/null -w '\%{redirect_url}' -H 'Host: ${host}' ${url}/${path}
+        Should Be Equal    ${output}    https://${host}/SOGo/dav/    /${path}
+    END
+
 Read the inbox through the web interface
     ${stamp} =    Evaluate    time.time_ns()    modules=time
     ${subject} =    Set Variable    inbox-${stamp}
