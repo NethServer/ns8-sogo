@@ -8,6 +8,11 @@
 set -e -o pipefail
 exec 1>&2 # Redirect any output to the journal (stderr)
 
+if [[ ! -e sogo.sql && -z "${TRAEFIK_HOST}" ]]; then
+    echo "SOGo was never configured, there is no database to restore"
+    exit 0
+fi
+
 # Prepare an initialization script that restores the dump file
 mkdir -vp initdb.d
 mv -v sogo.sql initdb.d

@@ -13,15 +13,19 @@ import os
 request = json.load(sys.stdin)
 renv = request['environment']
 
+if not renv.get("TRAEFIK_HOST"):
+    print("SOGo was never configured, skip configure-module", file=sys.stderr)
+    sys.exit(0)
+
 configure_retval = agent.tasks.run(agent_id=os.environ['AGENT_ID'], action='configure-module', data={
-    "admin_users": renv["ADMIN_USERS"],
+    "admin_users": renv.get("ADMIN_USERS", "administrator"),
     "mail_server": renv["MAIL_SERVER"],
-    "mail_domain": renv["MAIL_DOMAIN"],
+    "mail_domain": renv.get("MAIL_DOMAIN", ""),
     "host": renv["TRAEFIK_HOST"],
-    "workers_count": renv["WOWORKERSCOUNT"],
-    "auxiliary_account": renv["AUXILIARYACCOUNT"] == 'True',
-    "activesync": renv["ACTIVESYNC"] == 'True',
-    "dav": renv["DAV"] == 'True',
+    "workers_count": renv.get("WOWORKERSCOUNT", "3"),
+    "auxiliary_account": renv.get("AUXILIARYACCOUNT") == 'True',
+    "activesync": renv.get("ACTIVESYNC") == 'True',
+    "dav": renv.get("DAV") == 'True',
 
 })
 agent.assert_exp(configure_retval['exit_code'] == 0, "The configure-module subtask failed!")
