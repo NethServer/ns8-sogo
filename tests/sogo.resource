@@ -18,6 +18,13 @@ Sogo answers
     ${out} =    Execute Command    curl -s ${url}/SOGo/
     Should Contain    ${out}    <title sg-default="SOGo">SOGo</title>
 
+Restart sogo with
+    [Arguments]    ${name}    ${value}
+    ${out}    ${err}    ${rc} =    Execute Command
+    ...    runagent -m ${sogo_module_id} python3 -c 'import agent; agent.set_env("${name}", "${value}")' && runagent -m ${sogo_module_id} systemctl --user restart sogo-app
+    ...    return_rc=True    return_stderr=True
+    Should Be Equal As Integers    ${rc}    0    ${err}
+
 Calendar URL
     ${url} =    Sogo backend URL
     RETURN    ${url}/SOGo/dav/${dav_user}/Calendar/personal

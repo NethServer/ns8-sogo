@@ -17,6 +17,14 @@ Inbox should list
     Should Be Equal As Integers    ${rc}    0    ${err}
     Should Contain    ${out}    ${subject}
 
+ActiveSync folder list should return
+    [Arguments]    ${path}    ${status}
+    ${url} =    Sogo backend URL
+    # The body is a FolderSync command with the sync key 0.
+    ${out} =    Execute Command
+    ...    printf '\\x03\\x01\\x6a\\x00\\x00\\x07\\x56\\x52\\x03\\x30\\x00\\x01\\x01' | curl -s -o /dev/null -w '\%{http_code}' -u ${dav_user}:'${dav_password}' -H 'MS-ASProtocolVersion: 14.1' -H 'Content-Type: application/vnd.ms-sync.wbxml' --data-binary @- '${url}${path}?Cmd=FolderSync&User=${dav_user}&DeviceId=robot1234&DeviceType=robot'
+    Should Be Equal    ${out}    ${status}    ${path}
+
 *** Test Cases ***
 Log in to the web interface
     ${url} =    Sogo backend URL
@@ -56,3 +64,11 @@ ActiveSync answers
     ...    return_rc=True    return_stderr=True
     Should Be Equal As Integers    ${rc}    0    ${err}
     Should Contain    ${out}    MS-ASProtocolVersions    ignore_case=True
+
+ActiveSync is closed on every path when it is disabled
+    ActiveSync folder list should return    /Microsoft-Server-ActiveSync    200
+    Restart sogo with    ACTIVESYNC    False
+    ActiveSync folder list should return    /Microsoft-Server-ActiveSync    404
+    ActiveSync folder list should return    /SOGo/Microsoft-Server-ActiveSync    403
+    Sogo answers
+    [Teardown]    Restart sogo with    ACTIVESYNC    True
