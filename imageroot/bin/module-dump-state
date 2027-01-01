@@ -8,7 +8,9 @@
 set -e
 
 if ! systemctl --user -q is-active sogo.service; then
-    exit 0
+    # Fail, or the backup would look good and hold no data.
+    echo "SOGo is stopped, its database cannot be saved. Start it and run the backup again." >&2
+    exit 1
 fi
 
 podman exec mariadb-app mysqldump \

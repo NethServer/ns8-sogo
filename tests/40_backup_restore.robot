@@ -8,6 +8,13 @@ The restore has run
     # Without it the checks below would pass against the old module.
     Should Be True    ${restored}    the restore did not complete
 
+Start sogo again
+    ${rc} =    Execute Command
+    ...    runagent -m ${sogo_module_id} systemctl --user start sogo.service
+    ...    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0
+    Wait Until Keyword Succeeds    120 seconds    5 seconds    Sogo answers
+
 *** Test Cases ***
 Save an event and a contact before the backup
     ${stamp} =    Evaluate    time.time_ns()    modules=time
@@ -26,6 +33,15 @@ Save an event and a contact before the backup
     Set Suite Variable    ${mail_server}    ${mail}
     Set Suite Variable    ${old_module_id}    ${sogo_module_id}
     Set Suite Variable    ${restored}    ${FALSE}
+
+The backup of a stopped sogo fails
+    # A backup without the database would only be noticed at the restore.
+    Execute Command    runagent -m ${sogo_module_id} systemctl --user stop sogo.service
+    ${out}    ${err}    ${rc} =    Execute Command    runagent -m ${sogo_module_id} module-dump-state
+    ...    return_rc=True    return_stderr=True
+    Should Be Equal As Integers    ${rc}    1
+    Should Contain    ${err}    SOGo is stopped
+    [Teardown]    Start sogo again
 
 Use the node local backup repository
     # A repository URL must be unique: reuse the node's one if it exists.
