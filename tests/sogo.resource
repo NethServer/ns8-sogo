@@ -64,3 +64,13 @@ Module environment
     [Arguments]    ${name}
     ${out} =    Execute Command    runagent -m ${sogo_module_id} printenv ${name}
     RETURN    ${out.strip()}
+
+Inbox should list
+    [Arguments]    ${subject}
+    Put File    ${CURDIR}/sogo-inbox.sh    /tmp/sogo-inbox.sh
+    ${url} =    Sogo backend URL
+    ${out}    ${err}    ${rc} =    Execute Command
+    ...    bash /tmp/sogo-inbox.sh ${url} ${dav_user} '${dav_password}'
+    ...    return_rc=True    return_stderr=True
+    Should Be Equal As Integers    ${rc}    0    ${err}
+    Should Contain    ${out}    ${subject}
