@@ -30,6 +30,13 @@ Set backup time
     ...    return_rc=True    return_stderr=True
     Should Be Equal As Integers    ${rc}    0    ${err}
 
+Restart sogo-app
+    [Arguments]    ${prepare}
+    ${out}    ${err}    ${rc} =    Execute Command
+    ...    runagent -m ${sogo_module_id} sh -c '${prepare} && systemctl --user daemon-reload && systemctl --user restart sogo-app'
+    ...    return_rc=True    return_stderr=True
+    Should Be Equal As Integers    ${rc}    0    ${err}
+
 Vacation enabled should be
     [Arguments]    ${expected}
     ${out}    ${err}    ${rc} =    Run in sogo-app    root
@@ -37,6 +44,16 @@ Vacation enabled should be
     Should Match Regexp    ${out}${err}    "?enabled"?\\s*[:=]\\s*"?${expected}
 
 *** Test Cases ***
+The crontab is not writable by the group with a 0002 umask
+    ${dropin} =    Set Variable    $XDG_RUNTIME_DIR/systemd/user/sogo-app.service.d
+    Restart sogo-app    mkdir -p ${dropin} && printf "[Service]\\nUMask=0002\\n" > ${dropin}/umask.conf
+    # sogo.conf follows the umask: it proves that the umask is in use.
+    ${mode}    ${err}    ${rc} =    Run in sogo-app    root    stat -c %a /etc/sogo/sogo.conf
+    Should Be Equal    ${mode}    664
+    ${mode}    ${err}    ${rc} =    Run in sogo-app    root    stat -c %a /etc/cron.d/cron-sogo
+    Should Be Equal    ${mode}    644    cron ignores this crontab
+    [Teardown]    Restart sogo-app    rm -rf ${dropin}
+
 The backup job saves the user data
     ${previous} =    Module environment    BACKUPTIME
     Set backup time    30 0
