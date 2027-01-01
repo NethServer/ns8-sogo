@@ -46,6 +46,8 @@ Check if we can retrieve the mail module ID
     END
     Set Suite Variable     ${mail_modules_id}    ${ocfg['mail_server_URL'][0]['value']}
     Should Not Be Empty    ${mail_modules_id}
+    # The settings page saves what it gets here: a false would turn the service off.
+    Should Be True    ${ocfg['dav']} and ${ocfg['activesync']} and ${ocfg['auxiliary_account']}
 
 Check if sogo can be configured
     ${mail_server_uuid}    ${mail_domain}=    Evaluate    "${mail_modules_id}".split(",")

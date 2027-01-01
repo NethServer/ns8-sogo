@@ -25,9 +25,10 @@ config["mail_server"] = os.getenv("MAIL_SERVER", "") # the value is the Mail mod
 config["mail_domain"] = os.getenv("MAIL_DOMAIN", "") # the value is the mail domain of user to force domain identity : user@domain.com !
 config["admin_users"] = os.getenv("ADMIN_USERS", "administrator")
 config["workers_count"] = os.getenv("WOWORKERSCOUNT", "3")
-config["auxiliary_account"] = os.getenv("AUXILIARYACCOUNT") == "True"
-config["activesync"] = os.getenv("ACTIVESYNC") == "True"
-config["dav"] = os.getenv("DAV") == "True"
+# A new instance has no value yet: show the defaults of configure-module
+config["auxiliary_account"] = os.getenv("AUXILIARYACCOUNT", "True") == "True"
+config["activesync"] = os.getenv("ACTIVESYNC", "True") == "True"
+config["dav"] = os.getenv("DAV", "True") == "True"
 
 rdb = agent.redis_connect() # full read-only access on every key
 
