@@ -38,6 +38,7 @@
     "performance": "Errendimendua",
     "performance_description": "Erabiltzaileei zerbitzua ematen dieten prozesuen kopurua.",
     "domain_already_used_in_traefik": "Ostalari-izena beste aplikazio batek erabiltzen du",
+    "mail_server_not_found": "Ez da posta zerbitzaria aurkitu",
     "configure_instance": "Konfiguratu {instance}",
     "save": "Gorde",
     "SOGo_fqdn": "Ostalari-izena",
