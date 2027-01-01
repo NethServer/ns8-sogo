@@ -1,7 +1,15 @@
 {
   "name": "sogo",
   "description": {
-    "en": "SOGo is a free and modern scalable groupware server."
+    "en": "SOGo is a free and modern scalable groupware server.",
+    "fr": "SOGo est un serveur de travail collaboratif libre, moderne et évolutif.",
+    "it": "SOGo è un server groupware libero, moderno e scalabile.",
+    "de": "SOGo ist ein freier, moderner und skalierbarer Groupware-Server.",
+    "es": "SOGo es un servidor de trabajo en grupo libre, moderno y escalable.",
+    "pt": "O SOGo é um servidor de trabalho colaborativo livre, moderno e escalável.",
+    "eu": "SOGo talde-lanerako zerbitzari libre, moderno eta eskalagarria da.",
+    "nl": "SOGo is een vrije, moderne en schaalbare groupwareserver.",
+    "ar": "SOGo خادم عمل جماعي حر وحديث وقابل للتوسع."
   },
   "categories": ["collaboration"],
   "authors": [
