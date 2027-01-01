@@ -22,7 +22,7 @@ ActiveSync folder list should return
     ${url} =    Sogo backend URL
     # The body is a FolderSync command with the sync key 0.
     ${out} =    Execute Command
-    ...    printf '\\x03\\x01\\x6a\\x00\\x00\\x07\\x56\\x52\\x03\\x30\\x00\\x01\\x01' | curl -s -o /dev/null -w '\%{http_code}' -u ${dav_user}:'${dav_password}' -H 'MS-ASProtocolVersion: 14.1' -H 'Content-Type: application/vnd.ms-sync.wbxml' --data-binary @- '${url}${path}?Cmd=FolderSync&User=${dav_user}&DeviceId=robot1234&DeviceType=robot'
+    ...    printf '\\x03\\x01\\x6a\\x00\\x00\\x07\\x56\\x52\\x03\\x30\\x00\\x01\\x01' | curl -s -o /tmp/sogo-eas.out -w '\%{http_code}' -u ${dav_user}:'${dav_password}' -H 'MS-ASProtocolVersion: 14.1' -H 'Content-Type: application/vnd.ms-sync.wbxml' --data-binary @- '${url}${path}?Cmd=FolderSync&User=${dav_user}&DeviceId=robot1234&DeviceType=robot'
     Should Be Equal    ${out}    ${status}    ${path}
 
 *** Test Cases ***
@@ -64,6 +64,12 @@ ActiveSync answers
     ...    return_rc=True    return_stderr=True
     Should Be Equal As Integers    ${rc}    0    ${err}
     Should Contain    ${out}    MS-ASProtocolVersions    ignore_case=True
+
+ActiveSync lists the folders of the user
+    ActiveSync folder list should return    /Microsoft-Server-ActiveSync    200
+    # The answer is binary, but the folder names are readable in it.
+    ${rc} =    Execute Command    grep -q INBOX /tmp/sogo-eas.out    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0    the folder list has no INBOX
 
 ActiveSync is closed on every path when it is disabled
     ActiveSync folder list should return    /Microsoft-Server-ActiveSync    200
