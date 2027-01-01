@@ -7,6 +7,9 @@
     <cv-row>
       <cv-column class="page-title">
         <h2>{{ $t("settings.title") }}</h2>
+        <div class="title-description">
+          {{ $t("settings.description") }}
+        </div>
       </cv-column>
     </cv-row>
     <cv-row v-if="error.getConfiguration">
@@ -19,252 +22,275 @@
         />
       </cv-column>
     </cv-row>
+    <cv-row v-if="error.getStatus">
+      <cv-column>
+        <NsInlineNotification
+          kind="error"
+          :title="$t('action.get-status')"
+          :description="error.getStatus"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
     <cv-row>
       <cv-column>
-        <cv-tile light>
-          <cv-skeleton-text
-            v-show="loading.getConfiguration"
-            heading
-            paragraph
-            :line-count="15"
-            width="80%"
-          ></cv-skeleton-text>
-          <cv-form
-            v-show="!loading.getConfiguration"
-            @submit.prevent="configureModule"
-          >
-            <cv-text-input
-              :label="$t('settings.SOGo_fqdn')"
-              placeholder="SOGo.example.org"
-              v-model.trim="host"
-              class="mg-bottom"
-              :invalid-message="$t(error.host)"
-              :disabled="stillLoading"
-              ref="host"
-            >
-            </cv-text-input>
-            <NsToggle
-              value="letsEncrypt"
-              :label="core.$t('apps_lets_encrypt.request_https_certificate')"
-              v-model="isLetsEncryptEnabled"
-              :disabled="stillLoading"
-              class="mg-bottom"
-            >
-              <template #tooltip>
-                <div class="mg-bottom-sm">
-                  {{ core.$t("apps_lets_encrypt.lets_encrypt_tips") }}
-                </div>
-                <div class="mg-bottom-sm">
-                  <cv-link @click="goToCertificates">
-                    {{ core.$t("apps_lets_encrypt.go_to_tls_certificates") }}
-                  </cv-link>
-                </div>
-              </template>
-              <template slot="text-left">{{
-                $t("settings.disabled")
-              }}</template>
-              <template slot="text-right">{{
-                $t("settings.enabled")
-              }}</template>
-            </NsToggle>
-            <cv-row
-              v-if="isLetsEncryptCurrentlyEnabled && !isLetsEncryptEnabled"
-            >
-              <cv-column>
-                <NsInlineNotification
-                  kind="warning"
-                  :title="
-                    core.$t('apps_lets_encrypt.lets_encrypt_disabled_warning')
-                  "
-                  :description="
-                    core.$t(
-                      'apps_lets_encrypt.lets_encrypt_disabled_warning_description',
-                      {
-                        node: this.status.node_ui_name
-                          ? this.status.node_ui_name
-                          : this.status.node,
-                      }
-                    )
-                  "
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <cv-row v-if="mail_server_URL.length === 0">
-              <cv-column>
-                <NsInlineNotification
-                  kind="warning"
-                  :title="$t('settings.mail_module_misconfigured')"
-                  :description="
-                    $t('settings.no_available_mail_domain_check_users')
-                  "
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <NsComboBox
-              v-model.trim="mail_server"
-              :autoFilter="true"
-              :autoHighlight="true"
-              :title="$t('settings.mail_server_fqdn')"
-              :label="$t('settings.choose_mail_server')"
-              :options="mail_server_URL"
-              :userInputLabel="core.$t('settings.choose_mail_server')"
-              :acceptUserInput="false"
-              :showItemType="true"
-              :invalid-message="$t(error.mail_server)"
-              :disabled="stillLoading"
-              tooltipAlignment="start"
-              tooltipDirection="top"
-              ref="mail_server"
-            >
-              <template slot="tooltip">
-                {{ $t("settings.choose_the_mail_server_to_use") }}
-              </template>
-            </NsComboBox>
-            <!-- advanced options -->
-            <cv-accordion ref="accordion" class="maxwidth mg-bottom">
-              <cv-accordion-item :open="toggleAccordion[0]">
-                <template slot="title">{{ $t("settings.advanced") }}</template>
-                <template slot="content">
-                  <cv-text-area
-                    :label="$t('settings.adminList')"
-                    v-model.trim="admin_users"
-                    :invalid-message="error.admin_users"
-                    :helper-text="$t('settings.Write_administrator_list')"
-                    :value="admin_users"
-                    class="maxwidth textarea mg-left"
-                    ref="admin_users"
-                    :placeholder="$t('settings.Write_administrator_list')"
-                    :disabled="stillLoading"
-                  >
-                  </cv-text-area>
-                  <NsToggle
-                    value="auxiliary_account"
-                    :label="$t('settings.auxiliary_account')"
-                    v-model="isAuxiliaryAccountEnabled"
-                    :form-item="true"
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                  >
-                    <template slot="tooltip">
-                      <span>{{ $t("settings.auxiliary_account_tips") }}</span>
-                    </template>
-                    <template slot="text-left">{{
-                      $t("settings.disabled")
-                    }}</template>
-                    <template slot="text-right">{{
-                      $t("settings.enabled")
-                    }}</template>
-                  </NsToggle>
-                  <NsToggle
-                    value="dav"
-                    :label="$t('settings.dav')"
-                    v-model="isDavEnabled"
-                    :form-item="true"
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                  >
-                    <template slot="tooltip">
-                      <span>{{ $t("settings.dav_tips") }}</span>
-                    </template>
-                    <template slot="text-left">{{
-                      $t("settings.disabled")
-                    }}</template>
-                    <template slot="text-right">{{
-                      $t("settings.enabled")
-                    }}</template>
-                  </NsToggle>
-                  <NsToggle
-                    value="activesync"
-                    :label="$t('settings.activesync')"
-                    v-model="isActivesyncEnabled"
-                    :form-item="true"
-                    :disabled="stillLoading"
-                    class="mg-bottom"
-                  >
-                    <template slot="tooltip">
-                      <span>{{ $t("settings.activesync_tips") }}</span>
-                    </template>
-                    <template slot="text-left">{{
-                      $t("settings.disabled")
-                    }}</template>
-                    <template slot="text-right">{{
-                      $t("settings.enabled")
-                    }}</template>
-                  </NsToggle>
-                  <NsTextInput
-                    :label="$t('settings.workers_count')"
-                    :placeholder="$t('settings.workers_count_placeholder')"
-                    v-model.trim="workers_count"
-                    type="number"
-                    min="3"
-                    max="100"
-                    class="mg-bottom"
-                    :invalid-message="error.workers_count"
-                    :disabled="stillLoading"
-                    ref="workers_count"
-                    tooltipAlignment="center"
-                    tooltipDirection="right"
-                  >
-                    <template slot="tooltip">
-                      <div>{{ $t("settings.workers_count_tips") }}</div>
-                    </template>
-                  </NsTextInput>
+        <!-- novalidate: the browser check would stop Save before the bar shows the refused fields -->
+        <cv-form
+          novalidate
+          @submit.prevent="configureModule"
+          @mousedown.capture="markPointerPress"
+          @focusin="keepFocusClear"
+          :class="[
+            'settings-form',
+            { 'save-failed': error.configureModule || isSaveRefused },
+          ]"
+        >
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.web_access") }}</h3>
+              <p>{{ $t("settings.web_access_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsTextInput
+                :label="$t('settings.SOGo_fqdn')"
+                placeholder="sogo.example.org"
+                v-model.trim="host"
+                class="mg-bottom maxwidth"
+                :invalid-message="$t(error.host)"
+                :disabled="stillLoading"
+                ref="host"
+              />
+              <NsToggle
+                value="letsEncrypt"
+                :label="core.$t('apps_lets_encrypt.request_https_certificate')"
+                v-model="isLetsEncryptEnabled"
+                :disabled="stillLoading"
+                class="mg-bottom"
+                ref="lets_encrypt"
+              >
+                <template #tooltip>
+                  <div class="mg-bottom-sm">
+                    {{ core.$t("apps_lets_encrypt.lets_encrypt_tips") }}
+                  </div>
+                  <div class="mg-bottom-sm">
+                    <cv-link @click="goToCertificates">
+                      {{ core.$t("apps_lets_encrypt.go_to_tls_certificates") }}
+                    </cv-link>
+                  </div>
                 </template>
-              </cv-accordion-item>
-            </cv-accordion>
-            <cv-row v-if="error.configureModule">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="$t('action.configure-module')"
-                  :description="error.configureModule"
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <cv-row v-if="error.getStatus">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="$t('action.get-status')"
-                  :description="error.getStatus"
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <cv-row v-if="validationErrorDetails.length">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="
-                    core.$t('apps_lets_encrypt.cannot_obtain_certificate')
-                  "
-                  :showCloseButton="false"
-                >
-                  <template #description>
-                    <div class="flex flex-col gap-2">
-                      <div
-                        v-for="(detail, index) in validationErrorDetails"
-                        :key="index"
-                      >
-                        {{ detail }}
-                      </div>
+                <template slot="text-left">{{
+                  $t("settings.disabled")
+                }}</template>
+                <template slot="text-right">{{
+                  $t("settings.enabled")
+                }}</template>
+              </NsToggle>
+              <NsInlineNotification
+                v-if="isLetsEncryptCurrentlyEnabled && !isLetsEncryptEnabled"
+                kind="warning"
+                :title="
+                  core.$t('apps_lets_encrypt.lets_encrypt_disabled_warning')
+                "
+                :description="
+                  core.$t(
+                    'apps_lets_encrypt.lets_encrypt_disabled_warning_description',
+                    {
+                      node: status.node_ui_name
+                        ? status.node_ui_name
+                        : status.node,
+                    }
+                  )
+                "
+                :showCloseButton="false"
+                class="maxwidth"
+              />
+              <NsInlineNotification
+                v-if="validationErrorDetails.length"
+                kind="error"
+                :title="core.$t('apps_lets_encrypt.cannot_obtain_certificate')"
+                :showCloseButton="false"
+                class="maxwidth"
+                ref="certificateError"
+              >
+                <template #description>
+                  <div class="flex flex-col gap-2">
+                    <div
+                      v-for="(detail, index) in validationErrorDetails"
+                      :key="index"
+                    >
+                      {{ detail }}
                     </div>
-                  </template>
-                </NsInlineNotification>
-              </cv-column>
-            </cv-row>
+                  </div>
+                </template>
+              </NsInlineNotification>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.mail") }}</h3>
+              <p>{{ $t("settings.mail_description") }}</p>
+            </div>
+            <div class="section-body">
+              <NsInlineNotification
+                v-if="isConfigLoaded && !mail_server_URL.length"
+                kind="warning"
+                :title="$t('settings.mail_module_misconfigured')"
+                :description="
+                  $t('settings.no_available_mail_domain_check_users')
+                "
+                :showCloseButton="false"
+                class="maxwidth"
+              />
+              <NsComboBox
+                v-model.trim="mail_server"
+                :title="$t('settings.mail_server_fqdn')"
+                :label="$t('settings.choose_mail_server')"
+                :options="mail_server_URL"
+                :autoFilter="true"
+                :autoHighlight="true"
+                :invalid-message="$t(error.mail_server)"
+                :helper-text="$t('settings.choose_the_mail_server_to_use')"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="mail_server"
+              />
+              <div class="mg-bottom maxwidth">
+                <NsToggle
+                  value="auxiliary_account"
+                  :label="$t('settings.auxiliary_account')"
+                  v-model="isAuxiliaryAccountEnabled"
+                  :disabled="stillLoading"
+                  :formItem="false"
+                >
+                  <template slot="text-left">{{
+                    $t("settings.disabled")
+                  }}</template>
+                  <template slot="text-right">{{
+                    $t("settings.enabled")
+                  }}</template>
+                </NsToggle>
+                <div class="bx--form__helper-text">
+                  {{ $t("settings.auxiliary_account_tips") }}
+                </div>
+              </div>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.administrators") }}</h3>
+              <p>{{ $t("settings.administrators_description") }}</p>
+            </div>
+            <div class="section-body">
+              <cv-text-area
+                :label="$t('settings.adminList')"
+                v-model.trim="admin_users"
+                :invalid-message="error.admin_users"
+                :helper-text="$t('settings.Write_administrator_list')"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="admin_users"
+              />
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.synchronization") }}</h3>
+              <p>{{ $t("settings.synchronization_description") }}</p>
+            </div>
+            <div class="section-body">
+              <div class="mg-bottom maxwidth">
+                <NsToggle
+                  value="activesync"
+                  :label="$t('settings.activesync')"
+                  v-model="isActivesyncEnabled"
+                  :disabled="stillLoading"
+                  :formItem="false"
+                >
+                  <template slot="text-left">{{
+                    $t("settings.disabled")
+                  }}</template>
+                  <template slot="text-right">{{
+                    $t("settings.enabled")
+                  }}</template>
+                </NsToggle>
+                <div class="bx--form__helper-text">
+                  {{ $t("settings.activesync_tips") }}
+                </div>
+              </div>
+              <div class="mg-bottom maxwidth">
+                <NsToggle
+                  value="dav"
+                  :label="$t('settings.dav')"
+                  v-model="isDavEnabled"
+                  :disabled="stillLoading"
+                  :formItem="false"
+                >
+                  <template slot="text-left">{{
+                    $t("settings.disabled")
+                  }}</template>
+                  <template slot="text-right">{{
+                    $t("settings.enabled")
+                  }}</template>
+                </NsToggle>
+                <div class="bx--form__helper-text">
+                  {{ $t("settings.dav_tips") }}
+                </div>
+              </div>
+            </div>
+          </cv-tile>
+          <cv-tile light class="settings-section">
+            <div class="section-intro">
+              <h3>{{ $t("settings.performance") }}</h3>
+              <p>{{ $t("settings.performance_description") }}</p>
+            </div>
+            <div class="section-body">
+              <div class="mg-bottom">
+                <!-- the slider cuts a value over its max: the key restarts it when the max changes -->
+                <NsSlider
+                  :label="$t('settings.workers_count')"
+                  min="3"
+                  :max="String(workersMax)"
+                  step="1"
+                  minLabel=""
+                  maxLabel=""
+                  v-model="workers_count"
+                  :key="'workers_count-' + workersMax"
+                  :disabled="stillLoading"
+                  ref="workers_count"
+                />
+                <div class="bx--form__helper-text">
+                  {{ $t("settings.workers_count_tips") }}
+                </div>
+              </div>
+            </div>
+          </cv-tile>
+          <!-- Sticky stops at its parent: keep the bar a child of the form -->
+          <div ref="saveBar" class="save-bar">
+            <NsInlineNotification
+              v-if="isSaveRefused"
+              kind="error"
+              :title="$t('error.validation_error')"
+              :description="refusedFields.join(', ')"
+              :showCloseButton="false"
+              class="save-error"
+            />
+            <NsInlineNotification
+              v-if="error.configureModule"
+              kind="error"
+              :title="$t('action.configure-module')"
+              :description="error.configureModule"
+              :showCloseButton="false"
+              class="save-error"
+            />
             <NsButton
               kind="primary"
               :icon="Save20"
               :loading="loading.configureModule"
-              :disabled="stillLoading"
+              :disabled="stillLoading || !isConfigLoaded"
               >{{ $t("settings.save") }}</NsButton
             >
-          </cv-form>
-        </cv-tile>
+          </div>
+        </cv-form>
       </cv-column>
     </cv-row>
   </cv-grid>
@@ -280,6 +306,20 @@ import {
   IconService,
   PageTitleService,
 } from "@nethserver/ns8-ui-lib";
+
+// The fields of the page, in order, with their label
+const FIELD_LABELS = {
+  host: "settings.SOGo_fqdn",
+  lets_encrypt: "apps_lets_encrypt.request_https_certificate",
+  mail_server: "settings.mail_server_fqdn",
+  auxiliary_account: "settings.auxiliary_account",
+  admin_users: "settings.adminList",
+  activesync: "settings.activesync",
+  dav: "settings.dav",
+  workers_count: "settings.workers_count",
+};
+// The fields that can show a message of their own
+const FIELDS_WITH_ERROR = ["host", "mail_server", "admin_users"];
 
 export default {
   name: "Settings",
@@ -301,6 +341,10 @@ export default {
       status: {},
       validationErrorDetails: [],
       urlCheckInterval: null,
+      isConfigLoaded: false,
+      isSaveRefused: false,
+      refusedFields: [],
+      pointerPress: false,
       host: "",
       isLetsEncryptEnabled: false,
       isLetsEncryptCurrentlyEnabled: false,
@@ -311,6 +355,7 @@ export default {
       mail_domain: "",
       admin_users: "",
       workers_count: "3",
+      workersMax: 100,
       mail_server_URL: [],
       user_domains_list: [],
       loading: {
@@ -321,24 +366,18 @@ export default {
       error: {
         getConfiguration: "",
         configureModule: "",
+        getStatus: "",
         host: "",
-        lets_encrypt: "",
-        http2https: "",
         mail_server: "",
         admin_users: "",
-        workers_count: "",
-        getStatus: false,
       },
     };
   },
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
     stillLoading() {
-      return (
-        this.loading.getConfiguration ||
-        this.loading.configureModule ||
-        this.loading.getStatus
-      );
+      // Not getStatus: a disabled NsSlider drops the value set by the configuration
+      return this.loading.getConfiguration || this.loading.configureModule;
     },
   },
   created() {
@@ -403,6 +442,7 @@ export default {
     },
     async getConfiguration() {
       this.loading.getConfiguration = true;
+      this.isConfigLoaded = false;
       this.error.getConfiguration = "";
       const taskAction = "get-configuration";
       const eventId = this.getUuid();
@@ -451,6 +491,8 @@ export default {
       this.isActivesyncEnabled = config.activesync;
       this.isDavEnabled = config.dav;
       this.admin_users = config.admin_users.split(",").join("\n");
+      // The API accepts more workers than the slider offers
+      this.workersMax = Math.max(100, Number(config.workers_count) || 0);
       this.workers_count = config.workers_count.toString();
       this.isAuxiliaryAccountEnabled = config.auxiliary_account;
 
@@ -472,8 +514,12 @@ export default {
 
       this.mail_server_URL = config.mail_server_URL;
       this.user_domains_list = config.user_domains_list;
+      this.isConfigLoaded = true;
       this.loading.getConfiguration = false;
-      this.focusElement("host");
+      // A reload after a save must not jump back to the top of the page
+      if (!config.host) {
+        this.focusElement("host");
+      }
     },
     isValidUser(user) {
       // test if user is valid login
@@ -482,69 +528,141 @@ export default {
     },
     validateConfigureModule() {
       this.clearErrors(this);
+      this.validationErrorDetails = [];
+      this.isSaveRefused = false;
+      this.refusedFields = [];
+      const refused = [];
 
-      let isValidationOk = true;
       if (!this.host) {
         this.error.host = "common.required";
-
-        if (isValidationOk) {
-          this.focusElement("host");
-        }
-        isValidationOk = false;
+        refused.push("host");
       }
       if (!this.mail_server) {
         this.error.mail_server = "common.required";
-
-        if (isValidationOk) {
-          this.focusElement("mail_server");
-        }
-        isValidationOk = false;
+        refused.push("mail_server");
       }
       if (this.admin_users) {
-        // test if the admin_users is valid
-        const admin_users = this.admin_users.split("\n");
-        for (const user of admin_users) {
-          if (!this.isValidUser(user)) {
-            this.toggleAccordion[0] = true;
-            // set i18n error message and return user in object
-            this.error.admin_users = this.$t("settings.invalid_user", {
-              user: user,
-            });
-            isValidationOk = false;
-            if (isValidationOk) {
-              this.focusElement("admin_users");
-            }
-            break;
-          }
+        const invalidUser = this.admin_users
+          .split("\n")
+          .find((user) => !this.isValidUser(user));
+        if (invalidUser !== undefined) {
+          // Already translated: the message holds the user name
+          this.error.admin_users = this.$t("settings.invalid_user", {
+            user: invalidUser,
+          });
+          refused.push("admin_users");
         }
       }
-      return isValidationOk;
+      if (!refused.length) {
+        return true;
+      }
+      this.showRefusedFields(refused);
+      return false;
     },
     configureModuleValidationFailed(validationErrors) {
       this.loading.configureModule = false;
-      let focusAlreadySet = false;
+      const refused = [];
+      const others = [];
       for (const validationError of validationErrors) {
-        const param = validationError.parameter;
         if (validationError.details) {
-          // show inline error notification with details
+          // Only the certificate request has details, shown under its switch
           this.validationErrorDetails = validationError.details
             .split("\n")
             .filter((detail) => detail.trim() !== "");
+          refused.push("lets_encrypt");
+          continue;
+        }
+        // The backend calls the host "hostname" when another application uses it
+        const param =
+          validationError.parameter === "hostname"
+            ? "host"
+            : validationError.parameter;
+        let message = "settings." + validationError.error;
+        if (!this.$te(message)) {
+          message = "error.validation_error";
+        }
+        if (FIELDS_WITH_ERROR.includes(param)) {
+          // error.admin_users holds a text, the others a key
+          this.error[param] =
+            param === "admin_users" ? this.$t(message) : message;
+          refused.push(param);
+        } else if (FIELD_LABELS[param]) {
+          others.push(`${this.fieldLabel(param)}: ${this.$t(message)}`);
         } else {
-          // set i18n error message
-          this.error[param] = this.$t("settings." + validationError.error);
-          if (!focusAlreadySet) {
-            this.focusElement(param);
-            focusAlreadySet = true;
+          others.push(this.$t(message));
+        }
+      }
+      this.showRefusedFields(refused, others);
+    },
+    fieldLabel(name) {
+      const key = FIELD_LABELS[name];
+      return name === "lets_encrypt" ? this.core.$t(key) : this.$t(key);
+    },
+    // Name the refused fields in the bar: they can be out of the screen
+    showRefusedFields(names, others = []) {
+      const refused = Object.keys(FIELD_LABELS).filter((name) =>
+        names.includes(name)
+      );
+      this.isSaveRefused = true;
+      this.refusedFields = refused.map(this.fieldLabel).concat(others);
+      if (refused.length) {
+        this.goToField(refused[0]);
+      }
+    },
+    goToField(name) {
+      // Not nextTick: some components render their message one update later
+      setTimeout(() => {
+        if (name === "lets_encrypt") {
+          this.$refs.certificateError.$el.scrollIntoView({ block: "center" });
+        } else {
+          const component = this.$refs[name];
+          component.focus();
+          if (component.$el.contains(document.activeElement)) {
+            // An already focused field gets no focus event
+            this.showAboveSaveBar(document.activeElement);
+          } else {
+            // A locked field cannot take the focus
+            component.$el.scrollIntoView({ block: "center" });
           }
         }
+      });
+    },
+    // The focus of a press comes in the same task as its mouse down
+    markPointerPress(event) {
+      // A tap on Save must not stop the scroll to the refused field
+      if (this.$refs.saveBar.contains(event.target)) {
+        return;
+      }
+      this.pointerPress = true;
+      setTimeout(() => {
+        this.pointerPress = false;
+      }, 0);
+    },
+    // The browser takes a field under the bar as visible and does not scroll to it.
+    // A press must not scroll: the page would move before the release and the click would be lost
+    keepFocusClear(event) {
+      const bar = this.$refs.saveBar;
+      if (this.pointerPress || !bar || bar.contains(event.target)) {
+        return;
+      }
+      this.showAboveSaveBar(event.target);
+    },
+    showAboveSaveBar(field) {
+      // The error text under the field needs about 4rem
+      const bottom = field.getBoundingClientRect().bottom + 64;
+      if (bottom <= this.$refs.saveBar.getBoundingClientRect().top) {
+        return;
+      }
+      // Unlike the focus itself, this honours scroll-margin-bottom
+      field.scrollIntoView({ block: "nearest" });
+      // A field taller than the free space keeps its top in view
+      if (field.getBoundingClientRect().top < 0) {
+        field.scrollIntoView({ block: "start" });
       }
     },
     async configureModule() {
-      this.error.test_imap = false;
-      this.error.test_smtp = false;
-      const isValidationOk = this.validateConfigureModule();
-      if (!isValidationOk) {
+      // Without the configuration a save would write the default values
+      if (!this.isConfigLoaded || !this.validateConfigureModule()) {
         return;
       }
 
@@ -631,5 +749,107 @@ export default {
 
 .maxwidth {
   max-width: 38rem;
+}
+
+.settings-form {
+  margin-bottom: 0;
+}
+
+.settings-section {
+  display: flex;
+  gap: $spacing-09;
+  margin-bottom: $spacing-07;
+  padding: $spacing-07;
+}
+
+.section-intro {
+  // Same width in every tile: a long title wraps instead of widening the column
+  flex: 0 0 15rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+
+  h3 {
+    margin-bottom: $spacing-03;
+  }
+
+  p {
+    color: $text-02;
+  }
+}
+
+.section-body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// Sticky stops at its parent, so the bar is a direct child of the form
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  // over the slider thumbs (3), under the tooltips (6000) and list menus (9100)
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-05;
+  padding: $spacing-05 $spacing-07;
+  background-color: $ui-02;
+  border-top: 1px solid $ui-03;
+}
+
+.save-bar .save-error {
+  flex: 1 1 20rem;
+  max-width: none;
+  // The notification style has a bottom margin of its own
+  margin: 0;
+}
+
+// Carbon gives a notification 18rem at least: too wide for a phone
+.settings-form ::v-deep .bx--inline-notification {
+  min-width: 0;
+}
+
+// Without it the browser sees a field under the bar as visible and does not scroll
+.settings-form ::v-deep * {
+  scroll-margin-bottom: 10rem;
+}
+
+// The bar is higher on a phone while the error shows
+.settings-form.save-failed ::v-deep * {
+  scroll-margin-bottom: 17rem;
+}
+
+.settings-form .save-bar ::v-deep * {
+  scroll-margin-bottom: 0;
+}
+
+@media (max-width: 55.98rem) {
+  .settings-section {
+    gap: $spacing-07;
+    padding: $spacing-06;
+  }
+
+  .section-intro {
+    flex-basis: 10rem;
+  }
+}
+
+@media (max-width: 41.98rem) {
+  .settings-section {
+    flex-direction: column;
+    gap: $spacing-05;
+    padding: $spacing-05;
+  }
+
+  .section-intro,
+  .section-body {
+    flex: none;
+  }
+
+  .save-bar {
+    padding: $spacing-05;
+  }
 }
 </style>
