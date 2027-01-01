@@ -72,3 +72,11 @@ ActiveSync is closed on every path when it is disabled
     ActiveSync folder list should return    /SOGo/Microsoft-Server-ActiveSync    403
     Sogo answers
     [Teardown]    Restart sogo with    ACTIVESYNC    True
+
+The appointment notifications have their own setting
+    ${previous} =    Module environment    SOGOAPPOINTMENTSENDEMAILNOTIFICATIONS
+    Restart sogo with    SOGOAPPOINTMENTSENDEMAILNOTIFICATIONS    NO
+    ${out} =    Execute Command    runagent -m ${sogo_module_id} cat config/sogo.conf
+    Should Contain    ${out}    SOGoAppointmentSendEMailNotifications = NO;
+    Should Contain    ${out}    SOGoEnableEMailAlarms = YES;
+    [Teardown]    Restart sogo with    SOGOAPPOINTMENTSENDEMAILNOTIFICATIONS    ${previous}
