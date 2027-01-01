@@ -1,5 +1,6 @@
 {
   "name": "sogo",
+  "upstream_name": "SOGo version set automatically",
   "description": {
     "en": "SOGo is a free and modern scalable groupware server.",
     "fr": "SOGo est un serveur de travail collaboratif libre, moderne et évolutif.",

@@ -18,6 +18,22 @@ reponame="sogo"
 # To update: visit https://github.com/Alinto/sogo/tags
 sogo_version="5.12.15"
 
+# Set the SOGo version in the metadata shown by the About page, for this build only
+metadata_file="ui/public/metadata.json"
+metadata_backup=$(mktemp)
+
+cleanup() {
+    cp "${metadata_backup}" "${metadata_file}"
+    rm -f "${metadata_backup}"
+}
+
+cp "${metadata_file}" "${metadata_backup}"
+trap cleanup EXIT
+
+jq --arg v "${sogo_version}" \
+   '.upstream_name |= gsub("version set automatically"; $v)' \
+   "${metadata_file}" > "${metadata_file}.tmp" && mv "${metadata_file}.tmp" "${metadata_file}"
+
 # Create a new empty container image
 container=$(buildah from scratch)
 
